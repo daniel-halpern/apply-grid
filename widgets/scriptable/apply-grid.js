@@ -20,6 +20,8 @@ const GIST_API = "https://api.github.com/gists/" + GIST_ID;
 
 const CACHE = "apply-grid-cache.json";
 
+const REFRESH_MINUTES = 30;
+
 // Same validated single-hue ordinal ramp as every other surface.
 const RAMP = {
   dark:  { surface: "#0d1117", empty: "#161b22", ink: "#e6edf3", muted: "#8b949e",
@@ -269,6 +271,9 @@ async function build() {
   const { data, stale } = await loadData();
   const sch = scheme(data);
   const widget = new ListWidget();
+  // Without this iOS decides on its own when to rerun the script, and it can
+  // leave the same picture up for days. iOS may still wait longer than this.
+  widget.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60000);
   const family = config.widgetFamily || "medium";
   const lock = family.indexOf("accessory") === 0;
 
